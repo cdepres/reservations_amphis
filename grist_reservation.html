@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Demande de réservation de salle</title>
+<script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: #e2e0d8;
+    --border-focus: #6c63ff;
+    --text: #1a1a2e;
+    --muted: #7a7a8c;
+    --accent: #6c63ff;
+    --accent-light: #ede9ff;
+    --success-bg: #e8f5e9;
+    --success-text: #2e7d32;
+    --error-bg: #fdecea;
+    --error-text: #c62828;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 1.75rem;
+  }
+
+  header .tag {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field {
+    margin-bottom: 1rem;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  label .req {
+    color: var(--accent);
+    margin-left: 2px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fafaf8;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7a8c' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+    background: #fff;
+  }
+
+  select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.5;
+  }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .alert {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .alert svg { flex-shrink: 0; margin-top: 1px; }
+
+  .alert-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid #a5d6a7;
+  }
+
+  .alert-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid #ef9a9a;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 11px 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 0.25rem;
+  }
+
+  .btn-submit:hover { background: #5a52e0; }
+  .btn-submit:active { transform: scale(0.99); }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 15px; height: 15px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 480px) {
+    .row2 { grid-template-columns: 1fr; }
+    body { padding: 1rem 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <header>
+    <div class="tag">Réservation de salle</div>
+    <h1>Nouvelle demande</h1>
+    <p>Remplissez le formulaire ci-dessous. Votre demande sera traitée par le responsable des réservations.</p>
+  </header>
+
+  <div id="msg-success" class="alert alert-success">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span>Demande envoyée avec succès ! Le responsable des réservations a été notifié.</span>
+  </div>
+  <div id="msg-error" class="alert alert-error">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="error-text">Une erreur est survenue.</span>
+  </div>
+
+  <!-- Bloc 1 : Identité -->
+  <div class="card">
+    <div class="section-title">Votre identité</div>
+
+    <div class="field">
+      <label for="sel-dept">Département <span class="req">*</span></label>
+      <select id="sel-dept">
+        <option value="">— Chargement… —</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sel-resp">Responsable EDT <span class="req">*</span></label>
+      <select id="sel-resp" disabled>
+        <option value="">— Choisissez d'abord un département —</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Bloc 2 : Détails de la réservation -->
+  <div class="card">
+    <div class="section-title">Détails de la réservation</div>
+
+    <div class="field">
+      <label for="inp-salle">Salle demandée <span class="req">*</span></label>
+      <input type="text" id="inp-salle" placeholder="Ex : Salle A104, Amphi B…" />
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="inp-date">Date et heure <span class="req">*</span></label>
+        <input type="datetime-local" id="inp-date" />
+      </div>
+      <div class="field">
+        <label for="inp-duree">Durée <span class="req">*</span></label>
+        <input type="number" id="inp-duree" placeholder="Ex : 90" min="15" step="15" />
+        <p class="hint">En minutes (multiples de 15)</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="inp-commentaire">Commentaire</label>
+      <textarea id="inp-commentaire" placeholder="Informations complémentaires, besoins spécifiques…"></textarea>
+    </div>
+
+    <div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:6px;">Statut à l'envoi</p>
+      <div class="status-badge"><div class="status-dot"></div> En attente</div>
+    </div>
+  </div>
+
+  <button class="btn-submit" id="btn-submit">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Envoyer la demande
+  </button>
+
+</div>
+
+<script>
+(function () {
+
+  /* ── Noms exacts de vos tables Grist ── */
+  var TABLE_DEPT     = 'Départements';
+  var TABLE_RESP     = 'Responsables';
+  var TABLE_DEMANDES = 'demandes';
+
+  /* ── Noms exacts des colonnes (IDs internes Grist) ──
+     Vérifiez dans : Paramètres de colonne → ID de colonne
+     et ajustez si besoin                                  */
+  var COL = {
+    dept_nom:      'Nom',           // colonne Nom dans Départements
+    resp_nom:      'Nom',           // colonne Nom dans Responsables
+    resp_dept:     'Département',   // colonne Département dans Responsables (référence)
+    dem_dept:      'Département',   // colonne Département dans demandes
+    dem_resp:      'Responsable_EDT',
+    dem_salle:     'Salle_demandée',
+    dem_date:      'Date_et_Heure',
+    dem_duree:     'Durée',
+    dem_statut:    'Statut',
+    dem_commentaire:'Commentaire',
+    dem_date_dem:  'Date_de_la_demande'
+  };
+
+  var selDept       = document.getElementById('sel-dept');
+  var selResp       = document.getElementById('sel-resp');
+  var inpSalle      = document.getElementById('inp-salle');
+  var inpDate       = document.getElementById('inp-date');
+  var inpDuree      = document.getElementById('inp-duree');
+  var inpCommentaire= document.getElementById('inp-commentaire');
+  var btn           = document.getElementById('btn-submit');
+  var msgSuccess    = document.getElementById('msg-success');
+  var msgError      = document.getElementById('msg-error');
+  var errorText     = document.getElementById('error-text');
+
+  var deptRows = [];
+  var respRows = [];
+
+  /* ── Utilitaires ── */
+  function showAlert(el, duration) {
+    el.style.display = 'flex';
+    setTimeout(function () { el.style.display = 'none'; }, duration || 5000);
+  }
+
+  function tableToRows(data) {
+    var ids  = data.id;
+    var keys = Object.keys(data).filter(function (k) { return k !== 'id'; });
+    return ids.map(function (id, i) {
+      var row = { id: id };
+      keys.forEach(function (k) { row[k] = data[k][i]; });
+      return row;
+    });
+  }
+
+  /* Grist stocke les références sous forme de rowId (nombre entier) */
+  function getRefId(val) {
+    if (typeof val === 'number') return val;
+    if (val && typeof val === 'object' && val.rowId) return val.rowId;
+    return null;
+  }
+
+  /* ── Chargement des tables ── */
+  function init() {
+    Promise.all([
+      grist.docApi.fetchTable(TABLE_DEPT),
+      grist.docApi.fetchTable(TABLE_RESP)
+    ]).then(function (results) {
+      deptRows = tableToRows(results[0]);
+      respRows = tableToRows(results[1]);
+
+      selDept.innerHTML = '<option value="">— Sélectionnez votre département —</option>';
+      deptRows.forEach(function (d) {
+        var o = document.createElement('option');
+        o.value = d.id;
+        o.textContent = d[COL.dept_nom];
+        selDept.appendChild(o);
+      });
+    }).catch(function (err) {
+      selDept.innerHTML = '<option value="">Erreur de chargement des données</option>';
+      console.error('Grist fetchTable error:', err);
+    });
+  }
+
+  /* ── Filtrage des responsables selon le département ── */
+  selDept.addEventListener('change', function () {
+    var deptId = parseInt(selDept.value, 10);
+    selResp.innerHTML = '';
+    selResp.disabled  = true;
+
+    if (!deptId) {
+      selResp.innerHTML = '<option value="">— Choisissez d\'abord un département —</option>';
+      return;
+    }
+
+    var filtered = respRows.filter(function (r) {
+      return getRefId(r[COL.resp_dept]) === deptId;
+    });
+
+    if (filtered.length === 0) {
+      selResp.innerHTML = '<option value="">Aucun responsable dans ce département</option>';
+    } else {
+      selResp.innerHTML = '<option value="">— Sélectionnez votre nom —</option>';
+      filtered.forEach(function (r) {
+        var o = document.createElement('option');
+        o.value = r.id;
+        o.textContent = r[COL.resp_nom];
+        selResp.appendChild(o);
+      });
+      selResp.disabled = false;
+    }
+  });
+
+  /* ── Soumission du formulaire ── */
+  btn.addEventListener('click', function () {
+    var deptId      = parseInt(selDept.value, 10);
+    var respId      = parseInt(selResp.value, 10);
+    var salle       = inpSalle.value.trim();
+    var dateVal     = inpDate.value;
+    var duree       = parseInt(inpDuree.value, 10);
+    var commentaire = inpCommentaire.value.trim();
+
+    if (!deptId || !respId || !salle || !dateVal || !duree) {
+      errorText.textContent = 'Veuillez remplir tous les champs obligatoires (*).';
+      showAlert(msgError, 4000);
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Envoi en cours…';
+
+    /* Conversion de la date/heure en timestamp secondes pour Grist */
+    var timestampSec = Math.floor(new Date(dateVal).getTime() / 1000);
+
+    /* Date du jour au format YYYY-MM-DD */
+    var today = new Date();
+    var dateAujourdhui = today.getFullYear() + '-'
+      + String(today.getMonth() + 1).padStart(2, '0') + '-'
+      + String(today.getDate()).padStart(2, '0');
+
+    var record = {};
+    record[COL.dem_dept]       = deptId;
+    record[COL.dem_resp]       = respId;
+    record[COL.dem_salle]      = salle;
+    record[COL.dem_date]       = timestampSec;
+    record[COL.dem_duree]      = duree;
+    record[COL.dem_statut]     = 'En attente';
+    record[COL.dem_commentaire]= commentaire;
+    record[COL.dem_date_dem]   = dateAujourdhui;
+
+    grist.docApi.applyUserActions([
+      ['AddRecord', TABLE_DEMANDES, null, record]
+    ]).then(function () {
+      /* Réinitialisation */
+      selDept.value = '';
+      selResp.innerHTML = '<option value="">— Choisissez d\'abord un département —</option>';
+      selResp.disabled  = true;
+      inpSalle.value    = '';
+      inpDate.value     = '';
+      inpDuree.value    = '';
+      inpCommentaire.value = '';
+
+      showAlert(msgSuccess, 5000);
+    }).catch(function (err) {
+      errorText.textContent = 'Erreur lors de l\'envoi : ' + (err.message || err);
+      showAlert(msgError, 6000);
+      console.error('applyUserActions error:', err);
+    }).finally(function () {
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Envoyer la demande';
+    });
+  });
+
+  /* ── Initialisation Grist ── */
+  if (typeof grist !== 'undefined') {
+    grist.ready({ requiredAccess: 'full' });
+    init();
+  } else {
+    /* Mode aperçu hors Grist (test navigateur direct) */
+    selDept.innerHTML = '<option value="">Aperçu hors Grist — données non disponibles</option>';
+    console.warn('API Grist non détectée. Ouvrez ce fichier depuis un widget Grist.');
+  }
+
+})();
+</script>
+</body>
+</html>
